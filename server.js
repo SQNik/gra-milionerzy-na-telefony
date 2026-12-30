@@ -1,14 +1,15 @@
 'use strict';
 // Serwer gry na żywo. Bez zależności: Node 18+, zdarzenia SSE w dół, POST w górę.
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
-const { RULES, QUESTIONS } = require('./public/questions.js');
+const { RULES, QUESTIONS, mix, fork, make, forecast, seconds, campBelow, botVotes, openChest } = require('./public/questions.js');
 const PORT = process.env.PORT || 3000;
-const REVEAL_MS = Number(process.env.REVEAL_MS) || 7000;
+const REVEAL_MS = Number(process.env.REVEAL_MS) || 9000;
+const FORK_MS = Number(process.env.FORK_MS) || 10000;
+const GRACE_MS = Number(process.env.GRACE_MS) || 8000; // tyle czekamy na gracza, któremu zerwało połączenie
 const PUB = path.join(__dirname, 'public');
 const rooms = new Map();
 
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const campBelow = lv => Math.max(...RULES.CAMPS.filter(c => c <= lv));
+const shuffle = a => mix(a, Math.random);
 const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 14);
 const fail = m => { throw Object.assign(new Error(m), { user: true }); };
 
@@ -16,29 +17,37 @@ function newCode() {
   const L = 'ABCDEFGHJKLMNPRSTUWZ';
   for (;;) { const c = Array.from({ length: 4 }, () => L[crypto.randomInt(L.length)]).join(''); if (!rooms.has(c)) return c; }
 }
-function addPlayer(room, name) {
+function addPlayer(room, name, face) {
   const taken = room.players.map(p => p.c);
-  const p = { pid: crypto.randomBytes(16).toString('hex'), n: name, c: [0,1,2,3,4,5,6,7].find(i => !taken.includes(i)), conns: new Set() };
+  const p = { pid: crypto.randomBytes(16).toString('hex'), n: name, f: Number.isInteger(face) && face >= 0 && face < 6 ? face : 0, c: [0,1,2,3,4,5,6,7].find(i => !taken.includes(i)), conns: new Set() };
   resetPlayer(p); room.players.push(p); return p;
 }
-const resetPlayer = p => Object.assign(p, { lv: 0, st: 'climb', time: 0, gear: { rope: true, radio: true, swap: true } }, freshTurn());
-const freshTurn = () => ({ pick: null, own: null, hidden: [], radio: false, bots: null, fromLv: null });
+const resetPlayer = p => Object.assign(p, { lv: 0, st: 'climb', time: 0, h: '', gear: { rope: true, radio: true, swap: true } }, freshTurn());
+const freshTurn = () => ({ pick: null, own: null, hidden: [], radio: false, bots: null, fromLv: null, vote: null, gift: null, ms: 0 });
 const online = p => p.conns.size > 0;
+const present = p => online(p) || Date.now() - (p.offAt || 0) < GRACE_MS;
 
-function draw(room, tier) {
-  const raw = QUESTIONS[tier][room.order[tier].pop()];
-  const a = shuffle(raw.a);
-  return { q: raw.q, a, ok: a.indexOf(raw.a[0]) };
-}
+const tierOf = room => Math.floor(room.round / 3);
 const qOf = (room, p) => p.own || room.q;
 
-function ask(room) {
-  room.phase = 'q';
-  room.q = draw(room, Math.floor(room.round / 3));
+// Rozwidlenie: ekipa głosuje, którą kategorią idzie dalej
+function choose(room) {
+  room.phase = 'fork';
+  room.opts = fork(room.order[tierOf(room)], tierOf(room));
   room.players.forEach(p => Object.assign(p, freshTurn()));
+  room.deadline = Date.now() + FORK_MS;
+  setTimer(room, FORK_MS, () => ask(room));
+  push(room);
+}
+const forkVotes = room => [0, 1].map(i => room.players.filter(p => p.st === 'climb' && p.vote === i).length);
+function ask(room) {
+  if (room.phase !== 'fork') return;
+  const [a, b] = forkVotes(room), i = a === b ? crypto.randomInt(2) : a > b ? 0 : 1, ms = seconds(room.sky[room.round]) * 1000;
+  room.phase = 'q';
+  room.q = make(tierOf(room), room.opts[i], Math.random);
   room.start = Date.now();
-  room.deadline = room.start + RULES.SECONDS * 1000;
-  setTimer(room, RULES.SECONDS * 1000, () => reveal(room));
+  room.deadline = room.start + ms;
+  setTimer(room, ms, () => reveal(room));
   push(room);
 }
 function setTimer(room, ms, fn) { clearTimeout(room.timer); room.timer = setTimeout(fn, ms); }
@@ -49,8 +58,10 @@ function reveal(room) {
     if (p.st !== 'climb') continue;
     p.fromLv = p.lv;
     if (p.pick === null) p.time += Date.now() - room.start;
-    if (p.pick === qOf(room, p).ok) { p.lv++; if (p.lv === 12) p.st = 'top'; }
-    else { p.lv = campBelow(p.lv); p.st = 'fell'; }
+    if (p.pick === qOf(room, p).ok) {
+      p.lv++; p.h += 'T'; if (p.lv === 12) p.st = 'top';
+      if (room.sky[room.round] === 'chest') p.gift = openChest(p.gear);
+    } else { p.lv = campBelow(p.lv); p.h += 'F'; p.st = 'fell'; }
   }
   room.deadline = Date.now() + REVEAL_MS;
   setTimer(room, REVEAL_MS, () => advance(room));
@@ -61,29 +72,27 @@ function advance(room) {
   room.round++;
   if (room.round >= 12 || !room.players.some(p => p.st === 'climb')) {
     clearTimeout(room.timer); room.phase = 'end'; push(room);
-  } else ask(room);
+  } else choose(room);
 }
 // Odsłaniamy od razu, gdy wszyscy obecni wspinacze już odpowiedzieli
 function maybeReveal(room) {
+  if (room.phase === 'fork' && room.players.some(online) && !room.players.some(p => p.st === 'climb' && present(p) && p.vote === null)) return ask(room);
   if (room.phase !== 'q') return;
   const waiting = room.players.filter(p => p.st === 'climb' && p.pick === null);
-  if (!waiting.some(online) && room.players.some(online)) reveal(room);
-}
-function botVotes(q, tier, hidden) {
-  const v = [0, 0, 0, 0], wrong = [0, 1, 2, 3].filter(i => i !== q.ok && !hidden.includes(i));
-  for (let i = 0; i < 10; i++) v[Math.random() < [.85, .7, .5, .35][tier] ? q.ok : wrong[crypto.randomInt(wrong.length)]]++;
-  return v;
+  if (!waiting.some(present) && room.players.some(online)) reveal(room);
 }
 function viewFor(room, me) {
   const host = room.players.find(online) || room.players[0];
   const v = {
     room: room.code, phase: room.phase, round: room.round, host: host === me, me: room.players.indexOf(me),
     left: room.deadline ? Math.max(0, room.deadline - Date.now()) : 0,
-    players: room.players.map(p => ({ n: p.n, c: p.c, lv: p.lv, st: p.st, time: p.time, on: online(p), done: p.pick !== null }))
+    players: room.players.map(p => ({ n: p.n, c: p.c, f: p.f, h: p.h, sh: p.shout && Date.now() - p.shout.at < 4000 ? p.shout.i : null, lv: p.lv, st: p.st, time: p.time, on: online(p), done: room.phase === 'fork' ? p.vote !== null : p.pick !== null }))
   };
+  if (room.sky) v.sky = room.sky[room.round] || null;
+  if (room.phase === 'fork') { v.cats = room.opts.map(i => QUESTIONS[tierOf(room)][i].cat); v.vote = me.vote; v.votes = forkVotes(room); }
   if (room.phase === 'q' || room.phase === 'reveal') {
     const q = qOf(room, me);
-    v.q = { q: q.q, a: q.a }; v.pick = me.pick; v.hidden = me.hidden; v.gear = me.gear; v.fromLv = me.fromLv;
+    v.q = { q: q.q, a: q.a, cat: q.cat, id: q.id }; v.pick = me.pick; v.hidden = me.hidden; v.gear = me.gear; v.fromLv = me.fromLv;
     if (me.radio) {
       if (me.bots) { v.votes = me.bots; v.note = 'Baza jest pusta, więc doradza 10 głosów komputera'; }
       else {
@@ -92,7 +101,7 @@ function viewFor(room, me) {
         v.note = 'Głosy znajomych z bazy, spływają na żywo';
       }
     }
-    if (room.phase === 'reveal') v.ok = q.ok;
+    if (room.phase === 'reveal') Object.assign(v, { ok: q.ok, fact: q.fact, gift: me.gift, ms: me.ms });
   }
   return v;
 }
@@ -109,7 +118,7 @@ function action(b) {
     if (rooms.size >= 500) fail('Serwer jest pełny, spróbuj później.');
     const room = { code: newCode(), players: [], phase: 'lobby', round: 0, touched: Date.now() };
     rooms.set(room.code, room);
-    return { room: room.code, pid: addPlayer(room, name).pid };
+    return { room: room.code, pid: addPlayer(room, name, b.face).pid };
   }
   const room = rooms.get(String(b.room || '').toUpperCase()) || fail('Nie ma wyprawy o tym kodzie.');
   if (b.a === 'join') {
@@ -117,7 +126,7 @@ function action(b) {
     if (room.phase !== 'lobby') fail('Ta wyprawa już ruszyła. Poczekaj na następną.');
     if (room.players.length >= RULES.MAX_PLAYERS) fail('Ekipa jest pełna (8 osób).');
     if (room.players.some(p => p.n.toLowerCase() === name.toLowerCase())) fail('To imię jest już zajęte.');
-    const p = addPlayer(room, name); push(room);
+    const p = addPlayer(room, name, b.face); push(room);
     return { room: room.code, pid: p.pid };
   }
   const me = room.players.find(p => p.pid === b.pid) || fail('Nie jesteś w tej wyprawie.');
@@ -128,22 +137,28 @@ function action(b) {
       if (!isHost || (room.phase !== 'lobby' && room.phase !== 'end')) return {};
       room.round = 0; room.order = QUESTIONS.map(t => shuffle(t.map((_, i) => i)));
       room.players = room.players.filter(p => online(p) || p === me);
-      room.players.forEach(resetPlayer); ask(room); break;
+      room.players.forEach(resetPlayer); room.sky = forecast(Math.random); choose(room); break;
     case 'lobby':
       if (isHost && room.phase === 'end') { room.phase = 'lobby'; room.players.forEach(resetPlayer); push(room); } break;
     case 'next': if (isHost) advance(room); break;
+    case 'fork':
+      if (room.phase === 'fork' && me.st === 'climb' && me.vote === null && (b.i === 0 || b.i === 1)) { me.vote = b.i; push(room); maybeReveal(room); } break;
+    case 'shout':
+      if (!RULES.SHOUTS[b.i] || (me.shout && Date.now() - me.shout.at < 1500)) return {};
+      me.shout = { i: b.i, at: Date.now() }; push(room);
+      setTimeout(() => push(room), 4100).unref(); break;
     case 'pick': {
       const i = b.i;
       if (room.phase !== 'q' || me.pick !== null || !Number.isInteger(i) || i < 0 || i > 3 || me.hidden.includes(i)) return {};
       me.pick = i;
-      if (me.st === 'climb') me.time += Date.now() - room.start;
+      if (me.st === 'climb') { me.ms = Date.now() - room.start; me.time += me.ms; }
       push(room); maybeReveal(room); break;
     }
     case 'retreat':
-      if (climbing && me.lv > 0) { me.st = 'back'; me.time += Date.now() - room.start; me.own = null; me.hidden = []; push(room); maybeReveal(room); } break;
+      if (climbing && me.lv > 0) { me.st = 'back'; me.time += Date.now() - room.start; me.h += 'B'; me.own = null; me.hidden = []; push(room); maybeReveal(room); } break;
     case 'gear': {
-      if (!climbing || !Object.hasOwn(me.gear, b.g) || !me.gear[b.g]) return {};
-      const q = qOf(room, me), tier = Math.floor(room.round / 3);
+      if (!climbing || !Object.hasOwn(me.gear, b.g) || !me.gear[b.g] || room.sky[room.round] === 'wind') return {};
+      const q = qOf(room, me), tier = tierOf(room);
       me.gear[b.g] = false;
       if (b.g === 'rope') { me.hidden = shuffle([0, 1, 2, 3].filter(i => i !== q.ok)).slice(0, 2); if (me.bots) me.bots = botVotes(q, tier, me.hidden); }
       if (b.g === 'radio') {
@@ -151,7 +166,7 @@ function action(b) {
         const base = room.players.some(p => p !== me && p.st !== 'climb' && online(p));
         if (!base || me.own) me.bots = botVotes(q, tier, me.hidden);
       }
-      if (b.g === 'swap') { me.own = draw(room, tier); me.hidden = []; me.radio = false; me.bots = null; }
+      if (b.g === 'swap') { me.own = make(tier, room.order[tier].pop(), Math.random); me.hidden = []; me.radio = false; me.bots = null; }
       push(room); break;
     }
     case 'leave':
@@ -183,10 +198,10 @@ http.createServer((req, res) => {
     res.write('retry: 1500\n\n');
     me.conns.add(res); push(room);
     const beat = setInterval(() => res.write(': ping\n\n'), 20000);
-    req.on('close', () => { clearInterval(beat); me.conns.delete(res); push(room); maybeReveal(room); });
+    req.on('close', () => { clearInterval(beat); me.conns.delete(res); me.offAt = Date.now(); push(room); });
     return;
   }
-  const file = { '/': 'index.html', '/index.html': 'index.html', '/questions.js': 'questions.js' }[url.pathname];
+  const file = { '/': 'index.html', '/index.html': 'index.html', '/questions.js': 'questions.js', '/qrcode.js': 'qrcode.js' }[url.pathname];
   if (!file) { res.writeHead(404); return res.end('404'); }
   let out = fs.readFileSync(path.join(PUB, file), 'utf8');
   if (file === 'index.html') out = out.replace('<html lang="pl"', '<html lang="pl" data-live'); // włącza tryb na żywo
@@ -195,6 +210,7 @@ http.createServer((req, res) => {
   console.log(`Ośmiotysięcznik działa: http://localhost:${PORT}`);
   for (const list of Object.values(os.networkInterfaces())) for (const n of list) if (n.family === 'IPv4' && !n.internal) console.log(`Telefony w tej samej sieci Wi-Fi: http://${n.address}:${PORT}`);
 });
+setInterval(() => rooms.forEach(maybeReveal), 1000).unref(); // nieobecni nie blokują reszty
 setInterval(() => { // sprzątanie porzuconych wypraw
   for (const [c, r] of rooms) if (!r.players.some(online) && Date.now() - r.touched > 600000) { clearTimeout(r.timer); rooms.delete(c); }
 }, 60000).unref();

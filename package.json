@@ -1,8 +1,8 @@
 {
   "name": "osmiotysiecznik",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Quiz-wspinaczka na żywo dla znajomych, każdy na swoim telefonie",
-  "scripts": { "start": "node server.js" },
+  "scripts": { "start": "node server.js", "test": "node test.js" },
   "engines": { "node": ">=18" }
 }

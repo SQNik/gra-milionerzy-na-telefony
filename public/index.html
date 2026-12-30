@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ośmiotysięcznik</title>
-<meta name="claude:search" content="Polski quiz dla znajomych na telefon: dwanaście coraz trudniejszych pytań prowadzi wspinaczy na szczyt 8000 m. Gracze odpowiadają na drogowskazach, używają liny, radia i obejścia, zatrzymują się w obozach albo zawracają. Rysunkowa góra ze szlakiem i małymi wspinaczami. Teleturniej wiedzy, gra towarzyska, trivia.">
+<meta name="claude:search" content="Polski quiz dla znajomych na telefon: dwanaście coraz trudniejszych pytań prowadzi na szczyt 8000 m. Gracze wybierają postać i kategorię na rozwidleniu, odpowiadają na drogowskazach, używają liny, radia i obejścia, trafiają na burze i skrzynie. Szlak dnia, odznaki, rysunkowa góra ze zmienną pogodą. Teleturniej wiedzy, gra towarzyska, trivia.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -21,7 +21,22 @@ button:disabled{cursor:default}
 
 #scene{position:relative;flex:none;height:clamp(150px,27vh,300px);overflow:hidden;background:linear-gradient(#58b4c8,#fbe6a6 78%)}
 #scene.tall{height:clamp(240px,46vh,420px)}
-#night{position:absolute;inset:0;background:linear-gradient(#0d2b66,#5a6fb8);opacity:0;transition:opacity 1s}
+#dusk,#night,#flash{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+#dusk{background:linear-gradient(#3f6fae,#f7a08a 62%,#ffd9a0)}
+#night{background:radial-gradient(circle at 12% 18%,#fff 1px,#0000 2px),radial-gradient(circle at 31% 9%,#fff 1.5px,#0000 2.5px),radial-gradient(circle at 47% 24%,#fff 1px,#0000 2px),radial-gradient(circle at 72% 12%,#fff 1.5px,#0000 2.5px),radial-gradient(circle at 88% 30%,#fff 1px,#0000 2px),radial-gradient(circle at 21% 38%,#fff 1px,#0000 2px),linear-gradient(#0d2b66,#5a6fb8 80%)}
+#flash{background:#fff;transition:none}
+#wx{position:absolute;inset:-160px 0 0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .8s}
+#wx.on{opacity:1}#wx i{position:absolute;inset:-160px -160px 0}
+#wx.snow i{background:radial-gradient(circle at 20px 30px,#fff 2px,#fff0 3px) 0 0/80px 80px,radial-gradient(circle at 60px 50px,#ffffffcc 1.5px,#fff0 2.5px) 0 0/80px 80px;animation:fall 5s linear infinite}
+#wx.storm i{background:repeating-linear-gradient(100deg,#dff3ff00 0 14px,#dff3ff77 14px 15px,#dff3ff00 15px 40px);animation:rain .5s linear infinite}
+#wx.wind i{opacity:.55;background:repeating-linear-gradient(90deg,#fff0 0 90px,#fff 120px,#fff0 160px) 0 190px/160px 2px repeat-x,repeating-linear-gradient(90deg,#fff0 0 40px,#fff 90px,#fff0 160px) 0 235px/160px 2px repeat-x,repeating-linear-gradient(90deg,#fff0 0 70px,#fff 130px,#fff0 160px) 0 290px/160px 2px repeat-x;animation:gust .7s linear infinite}
+@keyframes fall{to{transform:translate3d(-80px,80px,0)}}@keyframes rain{to{transform:translate3d(-41px,0,0)}}@keyframes gust{to{transform:translate3d(160px,0,0)}}
+#flash.go{animation:bolt 5s infinite}@keyframes bolt{0%,91%,94%,100%{opacity:0}92%,95%{opacity:.6}}
+.cloud{animation:drift 26s ease-in-out infinite alternate}.cloud+.cloud{animation-duration:34s;animation-direction:alternate-reverse}@keyframes drift{from{transform:translateX(-26px)}to{transform:translateX(34px)}}
+#sun{transition:transform 1.2s;transform-origin:345px 70px}
+.hop{animation:hop .37s 3}@keyframes hop{50%{transform:translateY(-7px)}}
+.slip{animation:slip 1.1s}@keyframes slip{30%,80%{transform:rotate(-38deg)}}
+.bit{position:absolute;top:-14px;width:9px;height:13px;animation:bit 3.4s linear forwards}@keyframes bit{to{transform:translate3d(20px,480px,0) rotate(700deg)}}
 #scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #scene text{font:700 13px "Barlow Condensed","Arial Narrow",sans-serif;paint-order:stroke;stroke:#1f4c5a;stroke-width:4px;stroke-linejoin:round}
 .man{transition:transform 1.1s cubic-bezier(.4,0,.3,1)}
@@ -67,8 +82,7 @@ label{font-weight:600}
 .gear small{font-weight:500;font-size:13px;color:#c3ded9}
 .gear button:disabled{opacity:.35}
 .team{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:flex;align-items:center;gap:7px;background:#1c4951;border-radius:18px;padding:5px 11px;font-size:14px;font-weight:600}
-.chip::before,.rank i{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.chip{display:flex;align-items:center;gap:7px;background:#1c4951;border-radius:18px;padding:5px 11px 5px 6px;font-size:14px;font-weight:600}
 .chip.out{opacity:.65}.chip.done::after{content:"✓";color:#ffd23f}
 .rank{list-style:none;margin:0;padding:0}
 .rank li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2a5a62;font-weight:600}
@@ -81,20 +95,45 @@ details li{margin-bottom:6px}ul{padding-left:20px;margin:0}
  #app{flex-direction:row}#scene,#scene.tall{height:100vh;flex:1.1;position:sticky;top:0}
  #panel{flex:1;justify-content:center;padding:32px 40px;margin:0}#alt{left:32px;top:28px}#alt .big{font-size:76px}#alt span{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Rozwidlenie, pogoda, postacie */
+.fork{display:grid;gap:12px}
+.way{position:relative;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#fff6dc;color:#12383f;min-height:84px;padding:12px 52px 12px 18px;clip-path:polygon(0 0,calc(100% - 34px) 0,100% 50%,calc(100% - 34px) 100%,0 100%);border-left:12px solid var(--c)}
+.way b{font:800 32px/1 "Barlow Condensed","Arial Narrow",sans-serif}.way span{font-size:15px;font-weight:600;color:#3d5f64}
+.way.sel{background:#ffd23f}.way:focus-visible{outline-offset:-6px;outline-color:#12383f}
+.sky{display:flex;align-items:center;gap:10px;background:#1c4951;border-radius:10px;padding:9px 12px;font-size:15px;line-height:1.3}
+.sky svg{width:32px;height:32px;flex:none}
+.meta{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;color:#c3ded9}
+.fact{background:#1c4951;border-radius:10px;padding:10px 14px;font-size:15px}
+.face{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);display:block}
+.pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pick button{padding:4px;border-radius:10px;background:#1c4951;display:grid;place-items:center;border:3px solid #0000}
+.pick button[aria-pressed=true]{border-color:#ffd23f}.pick .face{width:100%;max-width:52px;height:auto;aspect-ratio:1}
+.who{display:flex;gap:8px}.who button{flex:none;width:50px;padding:0;background:none}.who .face{width:48px;height:48px}
+.head{display:flex;align-items:center;gap:14px}.head .face{width:72px;height:72px}
+.sign.wait{animation:pulse .65s infinite alternate}@keyframes pulse{to{background:#ffe99a}}
+.fresh .sign,.fresh .way{animation:slide .35s backwards}.fresh .sign:nth-child(2),.fresh .way:nth-child(2){animation-delay:.07s}.fresh .sign:nth-child(3){animation-delay:.14s}.fresh .sign:nth-child(4){animation-delay:.21s}@keyframes slide{from{transform:translateX(-40px);opacity:0}}
+.chip .face{width:24px;height:24px}.chip q{quotes:none;color:#ffd23f}
+.marks{display:flex;gap:3px;margin-top:4px}.marks b{width:12px;height:8px;border-radius:2px;background:#2a5a62}.marks .T{background:#37b46c}.marks .F{background:#f0472f}.marks .B{background:#ffd23f}
+.shouts{display:flex;flex-wrap:wrap;gap:6px}.shouts button{min-height:44px;background:#1f4e56;border-radius:22px;padding:4px 14px;font-size:15px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nums div{background:#1c4951;border-radius:10px;padding:10px 12px;font-size:14px;color:#c3ded9}.nums b{display:block;font:800 28px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15px;font-weight:600;padding:4px 0}.bar i{height:12px;border-radius:6px;background:#1f4e56;overflow:hidden}.bar i b{display:block;height:100%;background:var(--c)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0}.badges li{background:#1c4951;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.3;color:#c3ded9}.badges b{display:block;font-size:16px;color:#ffd23f}.badges .no{background:#173f47}.badges .no b{color:#c3ded9}
+#qr{background:#fff;border-radius:10px;padding:10px;width:168px;height:168px}#qr:empty{display:none}#qr svg{width:100%;height:100%;display:block}
+#toast{position:fixed;left:16px;right:16px;top:10px;margin:auto;max-width:420px;background:#ffd23f;color:#12383f;font-weight:700;border-radius:12px;padding:12px 16px;transform:translateY(-160%);transition:transform .35s;z-index:5;visibility:hidden}#toast.on{transform:none;visibility:visible}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="scene" class="tall">
-    <div id="night"></div>
+    <div id="dusk"></div><div id="night"></div>
     <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Góra ze szlakiem na szczyt i wspinaczami">
       <defs>
         <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d8396"/><stop offset="1" stop-color="#2d6470"/></linearGradient>
         <clipPath id="mt"><path d="M-60 262 40 215 90 186 120 189 165 140 190 130 215 85 235 66 250 38 268 62 290 98 312 112 345 160 390 185 480 262z"/></clipPath>
       </defs>
-      <circle cx="345" cy="70" r="20" fill="#fff3c4"/>
-      <g fill="#fff" opacity=".85"><path d="M20 112q4-13 18-11 6-14 21-8 12-5 17 8 14-1 15 11z"/><path d="M318 128q4-10 14-9 6-11 18-5 13-4 16 7 11 0 11 7z"/></g>
+      <circle id="sun" cx="345" cy="70" r="20" fill="#fff3c4"/>
+      <g fill="#fff" opacity=".85"><path class="cloud" d="M20 112q4-13 18-11 6-14 21-8 12-5 17 8 14-1 15 11z"/><path class="cloud" d="M318 128q4-10 14-9 6-11 18-5 13-4 16 7 11 0 11 7z"/></g>
       <path fill="#86bcc4" d="M-900 262V190l90-40 70 30 90-60 100 60 110-50 90 60 90-45 70 38 60-48 50 40 70-60 60 50 70-55 90 62 80-60 110 66 90-55 120 60 90-40v170z"/>
       <path fill="url(#rock)" d="M-60 262 40 215 90 186 120 189 165 140 190 130 215 85 235 66 250 38 268 62 290 98 312 112 345 160 390 185 480 262z"/>
       <g clip-path="url(#mt)">
@@ -110,15 +149,17 @@ details li{margin-bottom:6px}ul{padding-left:20px;margin:0}
       <g id="men"></g>
       <path fill="#12383f" d="M-900 253q700-9 1300 0t1300-2v900H-900z"/>
     </svg>
+    <div id="wx"><i></i></div><div id="flash"></div><div id="bits"></div>
     <div id="alt"></div>
     <button id="mute" type="button" data-act="mute"></button>
   </div>
   <main id="panel" aria-live="polite"></main>
 </div>
+<div id="toast" role="status"></div>
 <script src="questions.js"></script>
 <script>
 {
-const {RULES,QUESTIONS}=window.WYPRAWA,{ALT,CAMPS,SECONDS}=RULES;
+const {RULES,QUESTIONS,mix,fork,make,forecast,seconds,campBelow:camp,botVotes,openChest}=window.WYPRAWA,{ALT,CAMPS,SECONDS,CATS,WEATHER,SHOUTS}=RULES;
 const LIVE=document.documentElement.hasAttribute('data-live');
 const $=s=>document.querySelector(s),panel=$('#panel'),scene=$('#scene');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -127,7 +168,18 @@ const COL=['#f0472f','#ffd23f','#5ec8f2','#9be15d','#ff8fc0','#c9a6ff','#ff9f45'
 const TRAIL=['#d8261c','#1d6fd1','#2b9a4a','#f2b705'];
 const PTS=[[50,240],[100,222],[150,228],[196,212],[158,192],[192,176],[236,184],[268,164],[232,142],[258,124],[238,104],[258,80],[250,42]];
 const mt=n=>n+' m',clock=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const camp=lv=>Math.max(...CAMPS.filter(c=>c<=lv));
+const CCOL={G:'#1d6fd1',H:'#a0522d',N:'#0f9aa8',P:'#2b9a4a',K:'#c2378f',R:'#e08a00'};
+const GEAR={rope:'lina',radio:'radio',swap:'obejście'};
+// Malowanie panelu: bez zbędnych zmian i nigdy w trakcie dotyku, żeby nie zgubić kliknięcia
+let last='',queued=null,down=false;
+function paint(h,fresh){
+ if(down){queued=[h,fresh||(queued&&queued[1])];return}
+ queued=null;if(h===last)return;last=h;panel.innerHTML=h;
+ if(fresh){panel.classList.remove('fresh');void panel.offsetWidth;panel.classList.add('fresh');scrollTo(0,0)}else panel.classList.remove('fresh');
+}
+const release=()=>{down=false;if(queued){const q=queued;queued=null;setTimeout(()=>{if(!queued)paint(...q)},30)}};
+addEventListener('pointerdown',()=>down=true,true);addEventListener('pointerup',()=>setTimeout(release,20),true);addEventListener('pointercancel',release,true);
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3200)}
 const ICON={
  rope:'<svg viewBox="0 0 28 28" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round"><ellipse cx="14" cy="11" rx="9" ry="6"/><ellipse cx="14" cy="15" rx="9" ry="6"/><path d="M14 9v14q0 3 4 3"/></svg>',
  radio:'<svg viewBox="0 0 28 28" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="9" width="12" height="17" rx="2"/><path d="M11 9V2M12 14h4M12 18h4M23 6q3 4 0 8"/></svg>',
@@ -139,135 +191,182 @@ $('#stops').innerHTML=PTS.map(([x,y],i)=>i===12?`<path d="M${x} ${y}V${y-30}" st
  :i&&CAMPS.includes(i)?`<path d="M${x-27} ${y+3}l11-16 11 16z" fill="#f0472f"/><path d="M${x-16} ${y-13}l11 16h-7z" fill="#a92a18"/><text x="${x-32}" y="${y-1}" text-anchor="end" fill="#fff">${mt(ALT[i])}</text><circle cx="${x}" cy="${y}" r="3.5" fill="#ffd23f"/>`
  :i?`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff6dc"/>`:'').join('');
 $('#trees').innerHTML=[-330,-290,-240,-190,-150,-105,-60,-22,12,300,338,372,405,450,500,545,600,650,705].map((x,i)=>{const h=30+i*37%22;return `<path d="M${x} ${256-h}l${h*.2} ${h*.38}h-${h*.09}l${h*.17} ${h*.34}h-${h*.1}l${h*.16} ${h*.32}h-${h*.68}l${h*.16}-${h*.32}h-${h*.1}l${h*.17}-${h*.34}h-${h*.09}z"/>`}).join('');
-const man=c=>`<ellipse cy="1" rx="8" ry="2" fill="#0c2f3b" opacity=".35"/><path d="M-3-8-4 0M2-8l3 8" stroke="#12383f" stroke-width="3" stroke-linecap="round"/><rect x="-9" y="-20" width="6" height="11" rx="2.5" fill="#7a3b1d"/><rect x="-5" y="-20" width="9" height="13" rx="3.5" fill="${c}" stroke="#12383f"/><path d="M2-16l6 3M8-20V1" stroke="#12383f" stroke-width="1.8" stroke-linecap="round"/><circle cy="-24" r="4.2" fill="#f7c9a0" stroke="#12383f" stroke-width=".8"/><path d="M-4.6-24.500q0-6 4.800-6 4.500 0 4.500 5z" fill="${c}" stroke="#12383f" stroke-width=".8"/>`;
-let menKey='';
-function drawScene(ps,focus,label,tall){
+const INK='stroke="#12383f" stroke-width=".8" stroke-linejoin="round"';
+const eyes=(y=-24,d=1.7)=>`<circle cx="${-d}" cy="${y}" r=".75" fill="#12383f"/><circle cx="${d}" cy="${y}" r=".75" fill="#12383f"/>`;
+const FACES=[
+ ['Wspinacz',c=>`<circle cy="-24" r="5" fill="#f7c9a0" ${INK}/><path d="M-5.300-25q0-6.500 5.300-6.500t5.300 6.500q-5-2-10.600 0z" fill="${c}" ${INK}/><circle cy="-31.800" r="1.500" fill="#fff" ${INK}/>${eyes(-23.500)}<path d="M-1.500-21.300q1.500 1.300 3 0" fill="none" ${INK}/>`],
+ ['Kozica',c=>`<path d="M-2-28.500q0-5-3-5.500M2-28.500q0-5 3-5.500" fill="none" stroke="#12383f" stroke-width="1.500" stroke-linecap="round"/><path d="M-4-26l-4-1.500 3 3.500zM4-26l4-1.500-3 3.500z" fill="#b98352" ${INK}/><path d="M-4.500-26q0-3 4.500-3t4.500 3q0 5-2.500 8-2 1.500-4 0-2.500-3-2.500-8z" fill="#e2b684" ${INK}/><path d="M-3.500-27l1.500 6M3.500-27l-1.500 6" stroke="#5b3a22" stroke-width="1.300"/>${eyes(-24)}<path d="M-1.200-18.800h2.400l-1.200 1.200z" fill="#12383f"/>`],
+ ['Niedźwiedź',c=>`<circle cx="-4" cy="-28.500" r="2.200" fill="#8a5a36" ${INK}/><circle cx="4" cy="-28.500" r="2.200" fill="#8a5a36" ${INK}/><circle cy="-24" r="5.600" fill="#8a5a36" ${INK}/><ellipse cy="-21.800" rx="2.800" ry="2.100" fill="#e0b98d"/><ellipse cy="-22.700" rx="1.100" ry=".8" fill="#12383f"/>${eyes(-25,2.200)}`],
+ ['Świstak',c=>`<circle cx="-4.200" cy="-27.500" r="1.500" fill="#8d7a5e" ${INK}/><circle cx="4.200" cy="-27.500" r="1.500" fill="#8d7a5e" ${INK}/><ellipse cy="-24" rx="5" ry="5.500" fill="#b7a27e" ${INK}/><path d="M-4-27q4-4 8 0-4 1.500-8 0z" fill="#6f5d45"/><path d="M-1.300-21h2.600v2.600h-2.600zM0-21v2.600" fill="#fff" stroke="#12383f" stroke-width=".5"/><ellipse cy="-22" rx="1.100" ry=".8" fill="#12383f"/>${eyes(-24.500,2.200)}`],
+ ['Lis',c=>`<path d="M-5.500-25-5-33l4 4h2l4-4 .5 8q0 3-5.500 7.500-5.500-4.500-5.500-7.500z" fill="#f08a35" ${INK}/><path d="M-5.300-24q3 .5 5.300 6.300 2.300-5.800 5.300-6.300 0 2.500-5.300 6.500-5.300-4-5.300-6.500z" fill="#fff"/><circle cy="-18.200" r="1" fill="#12383f"/>${eyes(-25)}`],
+ ['Sowa',c=>`<path d="M-5.500-24-5-32l3 2.500h4L5-32l.5 8q0 6-5.500 6t-5.500-6z" fill="#8f86a8" ${INK}/><circle cx="-2.300" cy="-25" r="2.300" fill="#fff" ${INK}/><circle cx="2.300" cy="-25" r="2.300" fill="#fff" ${INK}/>${eyes(-25,2)}<path d="M-1-23.300h2l-1 2z" fill="#f2b705" ${INK}/>`]];
+const face=p=>`<svg class="face" style="--c:${COL[p.c]}" viewBox="-9 -35 18 18" aria-hidden="true">${FACES[p.f||0][1](COL[p.c])}</svg>`;
+const man=p=>{const c=COL[p.c];return `<ellipse cy="1" rx="8" ry="2" fill="#0c2f3b" opacity=".35"/><g><g transform="scale(1.250)"><path d="M-3-8-4 0M2-8l3 8" stroke="#12383f" stroke-width="3" stroke-linecap="round"/><rect x="-9" y="-19" width="6" height="11" rx="2.500" fill="#7a3b1d"/><rect x="-5" y="-20" width="9" height="13" rx="3.500" fill="${c}" stroke="#12383f"/><path d="M2-16l6 3M8-20V1" stroke="#12383f" stroke-width="1.800" stroke-linecap="round"/>${FACES[p.f||0][1](c)}</g></g>`};
+let menKey='',pos=[];
+function drawScene(ps,focus,label,tall,sky){
  scene.className=tall?'tall':'';
- const key=ps.map(p=>p.c).join();
- if(key!==menKey){menKey=key;$('#men').innerHTML=ps.map(p=>`<g class="man">${man(COL[p.c])}</g>`).join('')}
+ const key=ps.map(p=>p.c+'.'+(p.f||0)).join();
+ if(key!==menKey){menKey=key;$('#men').innerHTML=ps.map(p=>`<g class="man">${man(p)}</g>`).join('');pos=[]}
  const seen={},els=$('#men').children;
- ps.forEach((p,i)=>{const n=seen[p.lv]=(seen[p.lv]||0)+1,[x,y]=PTS[p.lv],d=(n>>1)*(n%2?-11:11);els[i].style.transform=`translate(${x+d}px,${y}px)`});
+ ps.forEach((p,i)=>{const n=seen[p.lv]=(seen[p.lv]||0)+1,[x,y]=PTS[p.lv],d=(n>>1)*(n%2?-11:11);els[i].style.transform=`translate(${x+d}px,${y}px)`;
+  if(pos[i]!=null&&pos[i]!==p.lv){const g=els[i].children[1];g.classList.remove('hop','slip');void g.getBoundingClientRect();g.classList.add(p.lv>pos[i]?'hop':'slip')}pos[i]=p.lv});
  const lv=focus==null?0:ps[focus].lv;
- $('#night').style.opacity=lv/12*.8;scene.classList.toggle('high',lv>7);
+ $('#dusk').style.opacity=lv<4?0:lv<9?Math.min(1,(lv-3)/3):1;$('#night').style.opacity=lv<8?0:Math.min(1,(lv-7)/3);scene.classList.toggle('high',lv>5);
+ const w=sky==='storm'?'storm':sky==='wind'?'wind':lv>8?'snow':'';if($('#wx').dataset.w!==w){$('#wx').dataset.w=w;$('#wx').className=w?w+' on':''}
+ $('#flash').className=sky==='storm'?'go':'';$('#sun').style.transform=sky==='sun'?'scale(1.7)':lv>7?'translateY(200px)':'';
  $('#alt').innerHTML=label||'';
 }
 
+function confetti(){$('#bits').innerHTML=Array.from({length:36},(_,i)=>`<i class="bit" style="left:${i*29%100}%;background:${COL[i%8]};animation-delay:${i*7%20/10}s"></i>`).join('');setTimeout(()=>$('#bits').innerHTML='',6000)}
 /* ---------- Dźwięk: krótkie własne sygnały ---------- */
 let ac,muted=!!store.get('mute');
 const setMute=()=>$('#mute').textContent=muted?'Dźwięk: wył.':'Dźwięk: wł.';setMute();
 function tone(f,t,d,type='triangle',v=.14,to){if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}
 const snd={tap(){tone(520,0,.07,'square',.04)},lock(){tone(196,0,.18);tone(294,.1,.25)},gear(){tone(660,0,.08);tone(880,.07,.12)},
  ok(){[392,523,698].forEach((f,i)=>tone(f,i*.1,.32))},camp(){[294,392,494,659].forEach((f,i)=>tone(f,i*.13,.6))},
- bad(){tone(240,0,.7,'sawtooth',.09,60);tone(120,.15,.8,'triangle',.16,40)},top(){[392,494,587,784,988,1175].forEach((f,i)=>tone(f,i*.12,.8))},tick(){tone(900,0,.03,'square',.03)}};
+ bad(){tone(240,0,.7,'sawtooth',.09,60);tone(120,.15,.8,'triangle',.16,40)},top(){[392,494,587,784,988,1175].forEach((f,i)=>tone(f,i*.12,.8))},tick(){tone(900,0,.03,'square',.03)},drum(){for(let i=0;i<4;i++){tone(90,i*.3,.22,'sine',.25,50);tone(60,i*.3+.12,.15,'sine',.15,40)}},storm(){tone(70,0,1.4,'sawtooth',.08,35)},badge(){[784,988,1319].forEach((f,i)=>tone(f,.5+i*.09,.35,'sine'))}};
+const buzz=p=>{try{if(!muted&&navigator.vibrate)navigator.vibrate(p)}catch{}};
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch{}});
 
 /* ---------- Losowanie z kodu: ten sam kod daje te same pytania ---------- */
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const mix=(a,r=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUWZ'[Math.floor(Math.random()*20)]).join('');
 
+/* ---------- Kronika: wyniki i odznaki, tylko na tym telefonie ---------- */
+const BADGES=[['first','Pierwszy krok','ukończ wyprawę'],['camp1','Obóz pierwszy','dojdź na 2500 m'],['camp2','Obóz drugi','dojdź na 5300 m'],['top','Zdobywca','stań na szczycie'],['bare','Lekki plecak','dojdź na 5300 m bez sprzętu'],['quick','Błyskawica','odpowiedz dobrze w 3 sekundy'],['storm','Burzowy nos','odpowiedz dobrze w burzy'],['wise','Zimna głowa','zawróć z 4600 m lub wyżej'],['daily3','Stały bywalec','trzy szlaki dnia z rzędu'],['expert','Znawca','25 dobrych odpowiedzi w kategorii']];
+const stats=()=>Object.assign({games:0,best:0,cat:{},badges:[],daily:{},time:0},store.get('stats')||{});
+function award(s,id){if(s.badges.includes(id))return;s.badges.push(id);toast('Nowa odznaka: '+BADGES.find(b=>b[0]===id)[1]);snd.badge()}
+function logAnswer(ok,cat,ms,sky,lv){
+ const s=stats(),c=s.cat[cat]||[0,0];c[1]++;if(ok)c[0]++;s.cat[cat]=c;
+ if(ok){if(ms<3000)award(s,'quick');if(sky==='storm')award(s,'storm');if(lv===4)award(s,'camp1');if(lv===8)award(s,'camp2');if(lv===12)award(s,'top');if(c[0]>=25)award(s,'expert')}
+ store.set('stats',s);
+}
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const daysBack=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return dayKey(d)};
+function streak(s){let n=0,i=s.daily[daysBack(0)]==null?1:0;while(s.daily[daysBack(i)]!=null){n++;i++}return n}
+function logEnd(p,daily){
+ const s=stats();s.games++;s.best=Math.max(s.best,p.lv);award(s,'first');
+ if(p.lv>=8&&Object.values(p.gear).every(Boolean)&&!p.used)award(s,'bare');
+ if(p.st==='back'&&p.lv>=7)award(s,'wise');
+ if(daily&&s.daily[daily]==null){s.daily[daily]=p.lv;if(streak(s)>2)award(s,'daily3')}
+ store.set('stats',s);
+}
+const marks=h=>`<span class="marks" aria-hidden="true">${Array.from({length:12},(_,i)=>`<b class="${(h||'')[i]||''}"></b>`).join('')}</span>`;
+
 /* ---------- Wspólny widok rozgrywki ---------- */
+const WICON={sun:'<svg viewBox="0 0 32 32" stroke="#ffd23f" stroke-width="2.500" stroke-linecap="round"><circle cx="16" cy="16" r="6" fill="#ffd23f"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3"/></svg>',
+ storm:'<svg viewBox="0 0 32 32"><path d="M8 18a6 6 0 0 1 1-12 8 8 0 0 1 15 2 5 5 0 0 1 0 10z" fill="#b9d3da"/><path d="M17 14l-6 9h5l-2 7 8-10h-5l3-6z" fill="#ffd23f"/></svg>',
+ wind:'<svg viewBox="0 0 32 32" fill="none" stroke="#dff3ff" stroke-width="2.800" stroke-linecap="round"><path d="M3 12h17q5 0 5-4t-4-4-4 3M3 18h23M3 24h13q4 0 4 3t-3 3"/></svg>',
+ chest:'<svg viewBox="0 0 32 32" stroke="#12383f" stroke-width="1.500"><path d="M4 14q0-8 8-8h8q8 0 8 8v2H4z" fill="#c67a3a"/><path d="M4 16h24v11H4z" fill="#a35f2a"/><path d="M13 13h6v7h-6z" fill="#ffd23f"/></svg>'};
+const skyRow=w=>w?`<div class="sky">${WICON[w]}<span><b>${WEATHER[w].n}:</b> ${WEATHER[w].d}</span></div>`:'';
+const team=(v,rev)=>v.players.length>1?`<div class="team">${v.players.map(p=>`<span class="chip ${p.st!=='climb'&&p.st!=='top'?'out':''} ${p.done&&!rev?'done':''}">${face(p)}${esc(p.n)} ${mt(ALT[p.lv])}${p.sh!=null&&SHOUTS[p.sh]?` <q>${SHOUTS[p.sh]}</q>`:''}</span>`).join('')}</div>`:'';
+const shoutRow=()=>L?`<div class="shouts" aria-label="Zawołaj do ekipy">${SHOUTS.map((t,i)=>`<button type="button" data-act="shout" data-i="${i}">${t}</button>`).join('')}</div>`:'';
+function crossroad(v){ // wybór kategorii przed pytaniem
+ V=v;const me=v.players[v.me],fresh=v.key!==selKey;selKey=v.key;sel=null;if(fresh&&v.sky==='storm')snd.storm();
+ drawScene(v.players,v.me,`<div class="big">${mt(ALT[me.lv])}</div><span>${esc(me.n)}</span>`,true,v.sky);
+ paint(`<div id="time" ${v.deadline?'':'hidden'}><span></span><i><b></b></i></div><div class="head">${face(me)}<div><h2>${esc(v.title)}</h2><p class="lead">Etap ${v.round+1} z 12, stawka ${mt(ALT[v.round+1])}</p></div></div>${skyRow(v.sky)}
+ <div class="fork">${v.cats.map((c,i)=>`<button type="button" class="way ${v.vote===i?'sel':''}" style="--c:${CCOL[c]}" data-act="fork" data-i="${i}" ${v.can?'':'disabled'}><b>${CATS[c]}</b>${v.votes?`<span>głosy: ${v.votes[i]}</span>`:''}</button>`).join('')}</div>
+ <p class="lead">${esc(v.msg)}</p>${team(v)}${shoutRow()}`,fresh);tickTime();
+}
 let sel=null,selKey='',V=null,lastTick=0;
 function play(v){ // v: patrz localView() i liveView()
- V=v;if(v.key!==selKey){selKey=v.key;sel=null;scrollTo(0,0)}
+ const fresh=v.key!==selKey;V=v;if(fresh){selKey=v.key;sel=null}
  const me=v.players[v.me],rev=v.phase==='reveal',locked=v.pick!=null||rev,climb=v.climbing;
- drawScene(v.players,v.me,`<div class="big">${mt(ALT[me.lv])}</div><span>${climb&&!rev?'Stawka: '+mt(ALT[v.round+1]):esc(me.n)}</span>`);
- panel.innerHTML=`
+ drawScene(v.players,v.me,`<div class="big">${mt(ALT[me.lv])}</div><span>${climb&&!rev?'Stawka: '+mt(ALT[v.round+1]):esc(me.n)}</span>`,false,v.sky);
+ paint(`
  <div id="time" ${v.deadline?'':'hidden'}><span></span><i><b></b></i></div>
+ <div class="meta"><span>${CATS[v.q.cat]}</span><span>Etap ${v.round+1} z 12</span></div>
  <div class="q" id="question">${esc(v.q.q)}</div>
  <div class="signs">${v.q.a.map((a,i)=>{
-  const c=rev&&i===v.ok?'ok':rev&&i===v.pick?'bad':!rev&&(locked?v.pick:sel)===i?'sel':'';
+  const c=rev&&i===v.ok?'ok':rev&&i===v.pick?'bad':!rev&&(locked?v.pick:sel)===i?(v.pick===i?'sel wait':'sel'):'';
   const max=v.votes&&Math.max(1,v.votes.reduce((x,y)=>x+y,0));
   return `<button type="button" class="sign ${c} ${v.hidden.includes(i)&&!(rev&&i===v.ok)?'off':''}" style="--c:${TRAIL[i]}" data-act="sel" data-i="${i}" aria-pressed="${sel===i}" ${locked?'disabled':''}><span class="mark"></span>${esc(a)}${v.votes?`<em>${v.votes[i]} gł.</em><u style="width:${v.votes[i]/max*100}%"></u>`:''}</button>`}).join('')}</div>
  ${v.note?`<p class="lead">${esc(v.note)}</p>`:''}
  ${v.msg?`<p role="status"><b>${esc(v.msg)}</b></p>`:''}
+ ${rev&&v.fact?`<p class="fact">${esc(v.fact)}</p>`:''}
  ${v.next?`<button type="button" class="go" data-act="next">${esc(v.next)}</button>`:''}
  ${!locked?`<button type="button" class="go" data-act="lock" ${sel==null?'disabled':''}>${sel==null?'Wybierz drogowskaz':climb?'Idę tą drogą':'Wyślij radę'}</button>`:''}
- ${!locked&&climb?`<div class="gear">${[['rope','Lina','2 złe znikają'],['radio','Radio','pomoc bazy'],['swap','Obejście','nowe pytanie']].map(([g,n,d])=>`<button type="button" data-act="gear" data-g="${g}" ${v.gear[g]?'':'disabled'}>${ICON[g]}${n}<small>${d}</small></button>`).join('')}</div>
+ ${!locked&&climb?`${v.sky&&v.sky!=='sun'?skyRow(v.sky):''}<div class="gear">${[['rope','Lina','2 złe znikają'],['radio','Radio','pomoc bazy'],['swap','Obejście','nowe pytanie']].map(([g,n,d])=>`<button type="button" data-act="gear" data-g="${g}" ${v.gear[g]&&v.sky!=='wind'?'':'disabled'}>${ICON[g]}${n}<small>${d}</small></button>`).join('')}</div>
  ${me.lv?`<button type="button" class="alt" data-act="retreat">Zawracam i zostaję z ${mt(ALT[me.lv])}</button>`:''}`:''}
- ${v.players.length>1?`<div class="team">${v.players.map(p=>`<span class="chip ${p.st!=='climb'&&p.st!=='top'?'out':''} ${p.done&&!rev?'done':''}" style="--c:${COL[p.c]}">${esc(p.n)} ${mt(ALT[p.lv])}</span>`).join('')}</div>`:''}`;
+ ${team(v,rev)}${locked||!climb?shoutRow():''}`,fresh);
  tickTime();
 }
 function tickTime(){
  const t=$('#time');if(!t||!V||!V.deadline||t.hidden)return;
  const left=Math.max(0,V.deadline-Date.now()),s=Math.ceil(left/1000);
  t.firstElementChild.textContent=s+' s';t.querySelector('b').style.width=Math.min(100,left/(V.total||SECONDS*1000)*100)+'%';
- const hot=V.phase==='q'&&s<=10&&V.pick==null;t.classList.toggle('hot',hot);
+ const hot=V.phase==='q'&&s<=10&&V.climbing&&V.pick==null;t.classList.toggle('hot',hot);
  if(hot&&s!==lastTick&&s>0){lastTick=s;snd.tick()}
 }
 function ranking(ps,title,sub,buttons){
- scrollTo(0,0);
- V=null;const r=[...ps].sort((a,b)=>b.lv-a.lv||a.time-b.time),best=ps.indexOf(r[0]);
+ V=null;selKey='';const r=[...ps].sort((a,b)=>b.lv-a.lv||a.time-b.time),best=ps.indexOf(r[0]);
  drawScene(ps,best,`<div class="big">${mt(ALT[r[0].lv])}</div><span>${ps.length>1?'najwyżej: ':''}${esc(r[0].n)}</span>`,true);
  const st={top:'na szczycie',back:'bezpieczny powrót',fell:'zjazd do obozu',climb:'w drodze'};
- panel.innerHTML=`<h2>${esc(title)}</h2>${sub}<ol class="rank">${r.map(p=>`<li style="--c:${COL[p.c]}"><i></i><span>${esc(p.n)}<small>${st[p.st]}, czas ${clock(p.time)}</small></span><span class="h">${mt(ALT[p.lv])}</span></li>`).join('')}</ol>${buttons}`;
+ paint(`<h2>${esc(title)}</h2>${sub}<ol class="rank">${r.map(p=>`<li>${face(p)}<span>${esc(p.n)}<small>${st[p.st]}, czas ${clock(p.time)}</small>${marks(p.h)}</span><span class="h">${mt(ALT[p.lv])}</span></li>`).join('')}</ol>${buttons}`,true);
 }
 
 /* ---------- Gra na tym telefonie ---------- */
 let G=null;
-const save=()=>store.set('game',G&&G.phase!=='end'?G:null);
-function newLocal(mode,names,code,timed){
- const seed=hash(code),r=rng(seed),seen=new Set(mode==='table'?store.get('seen')||[]:[]);
- G={mode,code,seed,timed,round:0,turn:0,ptr:[0,0,0,0],phase:'q',
-  order:QUESTIONS.map((t,k)=>{const o=mix(t.map((_,i)=>i),r);return mode==='table'?[...o.filter(i=>!seen.has(k*100+i)),...o.filter(i=>seen.has(k*100+i))]:o}),
-  players:names.map((n,c)=>({n,c,lv:0,st:'climb',time:0,gear:{rope:true,radio:true,swap:true}}))};
+const save=()=>store.set('game2',G&&G.phase!=='end'?G:null);
+store.set('game',null);store.set('seen',null); // zapisy starszej wersji miały inną bazę pytań
+const tier=()=>Math.floor(G.round/3);
+function newLocal(mode,team,code,timed,daily){
+ const seed=hash(code),r=rng(seed),seen=new Set(mode==='table'?store.get('seen2')||[]:[]);
+ G={mode,code,seed,timed,daily,round:0,turn:0,phase:'fork',sky:forecast(rng(seed^77)),
+  order:QUESTIONS.map((t,k)=>{const o=mix(t.map((_,i)=>i),r);return mode==='table'?[...o.filter(i=>!seen.has(k*1000+i)),...o.filter(i=>seen.has(k*1000+i))]:o}),
+  players:team.map((p,c)=>({n:p.n,f:p.f,c,lv:0,st:'climb',time:0,h:'',gear:{rope:true,radio:true,swap:true}}))};
  begin();
 }
-function question(tier,swap){
- const o=G.order[tier],i=swap?o.pop():o[G.ptr[tier]++],raw=QUESTIONS[tier][i],id=tier*100+i;
- const a=mix(raw.a,rng(G.seed^Math.imul(id+1,2654435761)));
- if(G.mode==='table'){const s=(store.get('seen')||[]).filter(x=>x!==id);s.push(id);store.set('seen',s.slice(-70))}
- return{q:raw.q,a,ok:a.indexOf(raw.a[0]),id};
+function question(i){
+ const id=tier()*1000+i;
+ if(G.mode==='table'){const s=(store.get('seen2')||[]).filter(x=>x!==id);s.push(id);store.set('seen2',s.slice(-170))}
+ return make(tier(),i,rng(G.seed^Math.imul(id+1,2654435761)));
 }
-function begin(){
- Object.assign(G,{q:question(Math.floor(G.round/3)),pick:null,hidden:[],votes:null,note:'',msg:'',phase:G.players.length>1?'pass':'q'});
- if(G.phase==='q')startClock();renderLocal();
-}
-const startClock=()=>{G.start=Date.now();G.deadline=G.timed?G.start+SECONDS*1000:0;G.total=SECONDS*1000};
+function begin(){Object.assign(G,{opts:fork(G.order[tier()],tier()),q:null,pick:null,hidden:[],votes:null,note:'',msg:'',phase:'fork'});renderLocal()}
+const startClock=()=>{const ms=seconds(G.sky[G.round])*1000;G.start=Date.now();G.deadline=G.timed?G.start+ms:0;G.total=ms};
+const today=()=>new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
 function renderLocal(){
- save();const p=G.players[G.turn];
+ save();const p=G.players[G.turn],many=G.players.length>1,sky=G.sky[G.round];
  if(G.phase==='end'){
-  const one=G.players.length===1,text=`Ośmiotysięcznik, kod ${G.code}: ${G.players[0].n} ${mt(ALT[G.players[0].lv])}, czas ${clock(G.players[0].time)}`;
-  ranking(G.players,one&&G.players[0].lv===12?'Szczyt zdobyty':'Koniec wyprawy',G.mode==='code'?`<p class="lead">Szlak o kodzie <b>${esc(G.code)}</b>. Znajomi z tym samym kodem dostają te same pytania. Wygrywa wyższa wysokość, a przy remisie krótszy czas.</p>`:'',
+  const o=G.players[0],text=`Ośmiotysięcznik, ${G.daily?'szlak dnia '+G.daily:'kod '+G.code}\n${o.n}: ${mt(ALT[o.lv])}, czas ${clock(o.time)}\n${o.h.replace(/T/g,'▲').replace(/F/g,'✕').replace(/B/g,'⌂')}`;
+  ranking(G.players,!many&&o.lv===12?'Szczyt zdobyty':'Koniec wyprawy',G.mode==='code'?`<p class="lead">${G.daily?'Szlak dnia jest dziś taki sam dla wszystkich. Jutro czeka nowy.':`Szlak o kodzie <b>${esc(G.code)}</b>. Znajomi z tym samym kodem dostają te same rozwidlenia.`} Wygrywa wyższa wysokość, a przy remisie krótszy czas.</p>`:'',
    (G.mode==='code'?`<button type="button" class="go" data-act="copy" data-t="${esc(text)}">Kopiuj wynik dla znajomych</button>`:`<button type="button" class="go" data-act="again">Jeszcze raz tą samą ekipą</button>`)+'<button type="button" class="alt" data-act="home">Strona główna</button>');
   return;
  }
- if(G.phase==='pass'){
-  scrollTo(0,0);  V=null;drawScene(G.players,G.turn,`<div class="big">${mt(ALT[p.lv])}</div><span>${esc(p.n)}</span>`,true);
-  panel.innerHTML=`<h2>Telefon bierze ${esc(p.n)}</h2><p class="lead">Pytanie ${G.round+1} z 12, stawka ${mt(ALT[G.round+1])}. Po błędzie zjazd na ${mt(ALT[camp(p.lv)])}.</p><button type="button" class="go" data-act="ready">Pokaż pytanie</button><div class="team">${G.players.map(q=>`<span class="chip ${q.st==='climb'?'':'out'}" style="--c:${COL[q.c]}">${esc(q.n)} ${mt(ALT[q.lv])}</span>`).join('')}</div>`;
-  return;
- }
- play({key:G.q.id+'-'+G.turn+'-'+G.round,phase:G.phase==='reveal'?'reveal':'q',round:G.round,q:G.q,ok:G.q.ok,pick:G.pick,hidden:G.hidden,votes:G.votes,note:G.note,msg:G.msg,gear:p.gear,players:G.players,me:G.turn,climbing:true,
+ if(G.phase==='fork')return crossroad({key:'f'+G.round+'-'+G.turn+G.seed,phase:'fork',round:G.round,sky,cats:G.opts.map(i=>QUESTIONS[tier()][i].cat),can:true,players:G.players,me:G.turn,
+  title:many?'Telefon bierze '+p.n:'Którędy dalej?',msg:`Wybierz szlak. ${G.timed?'Zegar ruszy od razu. ':''}Po błędzie zjazd na ${mt(ALT[camp(p.lv)])}.`});
+ play({key:G.q.id+'-'+G.turn+'-'+G.round,phase:G.phase==='reveal'?'reveal':'q',round:G.round,sky,q:G.q,ok:G.q.ok,fact:G.q.fact,pick:G.pick,hidden:G.hidden,votes:G.votes,note:G.note,msg:G.msg,gear:p.gear,players:G.players,me:G.turn,climbing:true,
   deadline:G.phase==='q'?G.deadline:0,total:G.total,next:G.phase==='reveal'?'Dalej':''});
 }
 function answer(i){
- const p=G.players[G.turn];p.time+=Date.now()-G.start;G.pick=i;G.phase='lock';snd.lock();renderLocal();
- const g=G;setTimeout(()=>G===g&&settle(),i<0?200:1300);
+ const p=G.players[G.turn];G.ms=Date.now()-G.start;p.time+=G.ms;G.pick=i;G.phase='lock';snd.lock();if(i>=0)snd.drum();renderLocal();
+ const g=G;setTimeout(()=>G===g&&G.phase==='lock'&&settle(),i<0?200:1500);
 }
 function settle(){
- const p=G.players[G.turn];G.phase='reveal';
- if(G.pick===G.q.ok){p.lv++;if(p.lv===12)p.st='top';G.msg=okMsg(p.lv)}
- else{p.lv=camp(p.lv);p.st='fell';G.msg=(G.pick<0?'Czas minął. ':'Zły szlak. ')+'Zjazd na '+mt(ALT[p.lv])+'.'}
- cheer(p);renderLocal();
+ const p=G.players[G.turn],ok=G.pick===G.q.ok;G.phase='reveal';let gift;
+ if(ok){p.lv++;p.h+='T';if(p.lv===12)p.st='top';if(G.sky[G.round]==='chest')gift=openChest(p.gear);G.msg=okMsg(p.lv,gift)}
+ else{p.lv=camp(p.lv);p.h+='F';p.st='fell';G.msg=(G.pick<0?'Czas minął. ':'Zły szlak. ')+'Zjazd na '+mt(ALT[p.lv])+'.'}
+ cheer(p);if(G.players.length===1)logAnswer(ok,G.q.cat,G.ms,G.sky[G.round],p.lv);renderLocal();
 }
-const okMsg=lv=>lv===12?'Szczyt! 8000 m jest Twoje.':CAMPS.includes(lv)?`Dobrze! Obóz na ${mt(ALT[lv])}, niżej już nie spadniesz.`:`Dobrze! Jesteś na ${mt(ALT[lv])}.`;
-const cheer=p=>p.st==='fell'?snd.bad():p.lv===12?snd.top():CAMPS.includes(p.lv)?snd.camp():snd.ok();
+const okMsg=(lv,gift)=>(lv===12?'Szczyt! 8000 m jest Twoje.':CAMPS.includes(lv)?`Dobrze! Obóz na ${mt(ALT[lv])}, niżej już nie spadniesz.`:`Dobrze! Jesteś na ${mt(ALT[lv])}.`)+(gift?` W skrzyni znów czeka ${GEAR[gift]}.`:'');
+const cheer=p=>{if(p.st==='fell'){snd.bad();buzz([120,60,200])}else if(p.lv===12){snd.top();confetti();buzz([60,40,60,40,200])}else{CAMPS.includes(p.lv)?snd.camp():snd.ok();buzz(40)}};
+function finish(){G.phase='end';if(G.players.length===1)logEnd(G.players[0],G.daily);renderLocal()}
 function advance(){
  for(let t=G.turn+1;t<G.players.length;t++)if(G.players[t].st==='climb'){G.turn=t;return begin()}
  G.round++;const f=G.players.findIndex(p=>p.st==='climb');
- if(f<0||G.round>11){G.phase='end';return renderLocal()}
+ if(f<0||G.round>11)return finish();
  G.turn=f;begin();
 }
 function useGear(g){
- const p=G.players[G.turn],tier=Math.floor(G.round/3);p.gear[g]=false;snd.gear();
- const bots=()=>{const v=[0,0,0,0],w=[0,1,2,3].filter(i=>i!==G.q.ok&&!G.hidden.includes(i));for(let i=0;i<10;i++)v[Math.random()<[.85,.7,.5,.35][tier]?G.q.ok:w[Math.floor(Math.random()*w.length)]]++;return v};
- if(g==='rope'){G.hidden=mix([0,1,2,3].filter(i=>i!==G.q.ok)).slice(0,2);if(G.hidden.includes(sel))sel=null;if(G.votes)G.votes=bots()}
+ const p=G.players[G.turn];if(!p.gear[g]||G.sky[G.round]==='wind')return;p.gear[g]=false;p.used=true;snd.gear();
+ const bots=()=>botVotes(G.q,tier(),G.hidden);
+ if(g==='rope'){G.hidden=mix([0,1,2,3].filter(i=>i!==G.q.ok),Math.random).slice(0,2);if(G.hidden.includes(sel))sel=null;if(G.votes)G.votes=bots()}
  if(g==='radio'){
   if(G.mode==='table'&&G.players.length>1){if(G.deadline){G.deadline+=45000;G.total=G.deadline-Date.now()}G.note='Narada: ekipa może podpowiadać na głos'+(G.deadline?', masz 45 s więcej.':'.')}
   else{G.votes=bots();G.note='Baza przez radio: 10 głosów komputera, może się mylić'}
  }
- if(g==='swap'){Object.assign(G,{q:question(tier,true),hidden:[],votes:null,note:'Nowe pytanie, zegar rusza od początku'});p.time+=Date.now()-G.start;startClock()}
+ if(g==='swap'){p.time+=Date.now()-G.start;Object.assign(G,{q:question(G.order[tier()].pop()),hidden:[],votes:null,note:'Nowe pytanie, zegar rusza od początku'});startClock()}
  renderLocal();
 }
 
@@ -294,65 +393,87 @@ async function retry(l){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&L&&(!es||es.readyState===2))retry(L)});
 function leaveLive(){if(es)es.close();es=L=S=null;store.set('live',null)}
 function liveView(){
- const s=S,me=s.players[s.me],step=s.phase+s.round,fresh=step!==prev;prev=step;
+ const s=S,me=s.players[s.me],step=s.phase+s.round,fresh=step!==prev,first=!prev;prev=step;
  if(s.phase==='lobby'){
   V=null;drawScene(s.players,null,'',true);
-  panel.innerHTML=`<p class="lead">Kod wyprawy</p><div class="code">${esc(s.room)}</div><p>Znajomi otwierają <b>${esc(location.host)}</b> i wpisują ten kod.</p><button type="button" class="alt" data-act="copy" data-t="${esc(location.origin+'/#'+s.room)}">Kopiuj link z kodem</button><div class="team">${s.players.map(p=>`<span class="chip ${p.on?'':'out'}" style="--c:${COL[p.c]}">${esc(p.n)}${p.on?'':' (offline)'}</span>`).join('')}</div>${s.host?'<button type="button" class="go" data-act="lstart">Wyruszamy</button>':`<p class="lead">Start ogłasza ${esc((s.players.find(p=>p.on)||me).n)}.</p>`}<button type="button" class="alt" data-act="leave">Opuść ekipę</button>`;return;
+  paint(`<p class="lead">Kod wyprawy</p><div class="code">${esc(s.room)}</div><p>Znajomi skanują obrazek albo otwierają <b>${esc(location.host)}</b> i wpisują kod.</p><div id="qr">${qr(location.origin+'/#'+s.room)}</div><button type="button" class="alt" data-act="copy" data-t="${esc(location.origin+'/#'+s.room)}">Kopiuj link z kodem</button><div class="team">${s.players.map(p=>`<span class="chip ${p.on?'':'out'}">${face(p)}${esc(p.n)}${p.on?'':' (offline)'}</span>`).join('')}</div>${s.host?'<button type="button" class="go" data-act="lstart">Wyruszamy</button>':`<p class="lead">Start ogłasza ${esc((s.players.find(p=>p.on)||me).n)}.</p>`}<button type="button" class="alt" data-act="leave">Opuść ekipę</button>`,fresh);return;
  }
  if(s.phase==='end'){
-  if(fresh)snd.camp();
+  if(fresh){snd.camp();if(!first)logEnd({...me,gear:{}},null)}
   ranking(s.players,'Koniec wyprawy','<p class="lead">Decyduje wysokość, a przy remisie krótszy łączny czas.</p>',(s.host?'<button type="button" class="go" data-act="lstart">Jeszcze raz</button><button type="button" class="alt" data-act="llobby">Wróć do zbiórki, dołączą nowi</button>':'<p class="lead">Kolejną wyprawę ogłasza prowadzący.</p>')+'<button type="button" class="alt" data-act="leave">Opuść ekipę</button>');return;
  }
+ if(s.phase==='fork'){const can=me.st==='climb'&&s.vote==null;return crossroad({key:'f'+s.round,phase:'fork',round:s.round,sky:s.sky,cats:s.cats,votes:s.votes,vote:s.vote,can,players:s.players,me:s.me,deadline:s.at+s.left,total:10000,title:'Głosujcie: którędy?',msg:me.st!=='climb'?'Szlak wybierają ci, którzy jeszcze się wspinają.':can?'Wygrywa większość, a przy remisie los.':'Głos oddany. Czekamy na resztę ekipy.'})}
  const rev=s.phase==='reveal',was=s.fromLv!=null,climbing=rev?was:me.st==='climb';let msg='';
- if(rev&&was){msg=me.st==='fell'?(s.pick==null?'Czas minął. ':'Zły szlak. ')+'Zjazd na '+mt(ALT[me.lv])+'. Od teraz doradzasz z bazy.':okMsg(me.lv);if(fresh)cheer(me)}
+ if(rev&&was){msg=me.st==='fell'?(s.pick==null?'Czas minął. ':'Zły szlak. ')+'Zjazd na '+mt(ALT[me.lv])+'. Od teraz doradzasz z bazy.':okMsg(me.lv,s.gift);if(fresh){cheer(me);if(!first)logAnswer(s.pick===s.ok,s.q.cat,s.ms||99999,s.sky,me.lv)}}
  else if(!rev&&!climbing)msg=s.pick==null?'Jesteś w bazie. Twoja odpowiedź trafi do tych, którzy użyją radia.':'Rada wysłana.';
  else if(!rev&&s.pick!=null)msg='Decyzja zapadła. Czekamy na resztę ekipy.';
- play({key:s.round+s.q.q,phase:s.phase,round:s.round,q:s.q,ok:s.ok,pick:s.pick,hidden:s.hidden,votes:s.votes,note:s.note,msg,gear:s.gear,players:s.players,me:s.me,climbing,deadline:s.at+s.left,total:rev?7000:SECONDS*1000,next:rev&&s.host?'Dalej':''});
+ play({key:s.round+s.q.q,phase:s.phase,round:s.round,sky:s.sky,q:s.q,ok:s.ok,fact:s.fact,pick:s.pick,hidden:s.hidden,votes:s.votes,note:s.note,msg,gear:s.gear,players:s.players,me:s.me,climbing,deadline:s.at+s.left,total:rev?9000:seconds(s.sky)*1000,next:rev&&s.host?'Dalej':''});
 }
 
 /* ---------- Ekrany startowe ---------- */
-const PREVIEW=[{c:0,lv:5,n:''},{c:1,lv:3,n:''},{c:2,lv:8,n:''}];
+const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" role="img" aria-label="Kod QR z linkiem"><path d="${d}" fill="#000"/></svg>`}catch{return''}};
+const PREVIEW=[{c:0,f:0,lv:5,n:''},{c:1,f:1,lv:3,n:''},{c:2,f:5,lv:8,n:''}];
+let myFace=store.get('face')||0,teamF=store.get('teamF')||[0,1,2,3,4,5];
 function home(err=''){
- V=null;G=null;drawScene(PREVIEW,null,'',true);const g=store.get('game');
- panel.innerHTML=`<h1>Ośmiotysięcznik</h1><p class="lead">Dwanaście pytań dzieli Was od szczytu. Każde następne jest trudniejsze.</p><p class="err" role="alert">${esc(err)}</p>
+ V=null;G=null;selKey='';drawScene(PREVIEW,null,'',true);const g=store.get('game2'),s=stats(),d=s.daily[dayKey()],k=streak(s);
+ paint(`<h1>Ośmiotysięcznik</h1><p class="lead">Dwanaście pytań dzieli Was od szczytu. Każde następne jest trudniejsze.</p><p class="err" role="alert">${esc(err)}</p>
  ${g?'<button type="button" class="go" data-act="resume">Wróć do przerwanej gry</button>':''}
  ${LIVE?'<button type="button" class="mode" data-act="live"><b>Na żywo ze znajomymi</b><span>Każdy na swoim telefonie, wszyscy odpowiadają naraz. Do 8 osób.</span></button>':''}
  <button type="button" class="mode" data-act="table"><b>Jeden telefon dla ekipy</b><span>Podajecie sobie telefon co pytanie. Od 1 do 6 osób.</span></button>
+ <button type="button" class="mode" data-act="daily"><b>Szlak dnia, ${today()}</b><span>${d!=null?`Twój dzisiejszy wynik: ${mt(ALT[d])}.`:'Dziś te same pytania dla wszystkich.'}${k?` Dni z rzędu: ${k}.`:''}</span></button>
  <button type="button" class="mode" data-act="code"><b>Ten sam szlak, różne telefony</b><span>Wspólny kod daje wszystkim te same pytania. Potem porównujecie wyniki.</span></button>
- <details><summary>Zasady</summary><ul><li>Dobra odpowiedź prowadzi wyżej, zła zrzuca do ostatniego obozu i kończy wspinaczkę.</li><li>Obozy stoją na ${mt(ALT[4])} i ${mt(ALT[8])}.</li><li>Przed odpowiedzią możesz zawrócić i zachować wysokość.</li><li>Lina, radio i obejście działają po jednym razie.</li></ul></details>`;
+ <button type="button" class="alt" data-act="stats">Moja kronika: rekord ${mt(ALT[s.best])}, odznaki ${s.badges.length} z ${BADGES.length}</button>
+ <details><summary>Zasady</summary><ul><li>Na każdym rozwidleniu wybierasz jedną z dwóch kategorii.</li><li>Dobra odpowiedź prowadzi wyżej, zła zrzuca do ostatniego obozu i kończy wspinaczkę.</li><li>Obozy stoją na ${mt(ALT[4])} i ${mt(ALT[8])}.</li><li>Przed odpowiedzią możesz zawrócić i zachować wysokość.</li><li>Lina, radio i obejście działają po jednym razie. Skrzynia na szlaku oddaje zużyty sprzęt.</li><li>Pogoda zmienia zasady etapu: słońce daje czas, burza go zabiera, a wichura blokuje sprzęt.</li></ul></details>`,true);
 }
-const back='<button type="button" class="alt" data-act="home">Wstecz</button><p class="err" role="alert"></p>';
-const nameField=()=>`<label for="name">Twoje imię</label><input type="text" id="name" maxlength="14" autocomplete="nickname" placeholder="np. Kasia" value="${esc(store.get('name')||'')}">`;
+function chronicle(){
+ V=null;const s=stats(),all=Object.values(s.cat).reduce((a,c)=>[a[0]+c[0],a[1]+c[1]],[0,0]);
+ drawScene([{c:0,f:myFace,lv:s.best,n:''}],0,`<div class="big">${mt(ALT[s.best])}</div><span>Twój rekord</span>`,true);
+ paint(`<h2>Moja kronika</h2><div class="nums"><div><b>${s.games}</b>ukończone wyprawy</div><div><b>${all[1]?Math.round(all[0]/all[1]*100):0}%</b>dobrych odpowiedzi</div><div><b>${streak(s)}</b>dni z rzędu</div></div>
+ <div>${Object.entries(CATS).map(([k,n])=>{const c=s.cat[k]||[0,0],v=c[1]?Math.round(c[0]/c[1]*100):0;return `<div class="bar" style="--c:${CCOL[k]}"><span>${n}</span><i><b style="width:${v}%"></b></i><span>${c[1]?v+'%':'brak'}</span></div>`}).join('')}</div>
+ <ul class="badges">${BADGES.map(([id,n,d])=>`<li class="${s.badges.includes(id)?'':'no'}"><b>${n}</b>${s.badges.includes(id)?'Zdobyta: ':'Do zdobycia: '}${d}</li>`).join('')}</ul>
+ <p class="lead">Liczą się gry solo, z kodem, szlak dnia i na żywo. Kronika jest zapisana tylko na tym urządzeniu.</p><button type="button" class="alt" data-act="home">Strona główna</button>`,true);
+}
+const back='<button type="button" class="alt" data-act="home">Wstecz</button>',errP='<p class="err" role="alert"></p>';
+const nameField=()=>`<label for="name">Twoje imię</label><input type="text" id="name" maxlength="14" autocomplete="nickname" placeholder="np. Kasia" value="${esc(store.get('name')||'')}"><div class="pick" role="group" aria-label="Postać">${FACES.map((f,i)=>`<button type="button" data-act="face" data-i="${i}" aria-pressed="${i===myFace}" aria-label="${f[0]}">${face({c:0,f:i})}</button>`).join('')}</div>`;
+const form=h=>{selKey='';paint(h,true)};
 const forms={
- table(){const n=store.get('team')||[];panel.innerHTML=`<h2>Kto idzie na szczyt?</h2><p class="lead">Wpisz od 1 do 6 imion.</p>${[0,1,2,3,4,5].map(i=>`<input type="text" id="p${i}" maxlength="14" aria-label="Imię ${i+1}" placeholder="Wspinacz ${i+1}" value="${esc(n[i]||'')}">`).join('')}<label class="check"><input type="checkbox" id="timed" checked>Limit ${SECONDS} s na odpowiedź</label><button type="button" class="go" data-act="startTable">Wyruszamy</button>${back}`},
- code(){panel.innerHTML=`<h2>Ten sam szlak</h2><p class="lead">Jedna osoba podaje kod, reszta wpisuje taki sam.</p>${nameField()}<label for="code">Kod szlaku</label><input type="text" id="code" maxlength="8" autocapitalize="characters" autocomplete="off" value="${newCode()}"><button type="button" class="go" data-act="startCode">Wyruszam</button>${back}`},
- live(c=''){panel.innerHTML=`<h2>Na żywo</h2>${nameField()}<label for="code">Kod od znajomego</label><input type="text" id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="np. KRAB" value="${esc(c)}"><button type="button" class="go" data-act="join">Dołącz</button><button type="button" class="alt" data-act="create">Załóż nową wyprawę</button>${back}`}
+ table(){const n=store.get('team')||[];form(`<h2>Kto idzie na szczyt?</h2><p class="lead">Wpisz od 1 do 6 imion. Dotknij postaci, żeby ją zmienić.</p>${[0,1,2,3,4,5].map(i=>`<div class="who"><button type="button" data-act="cycle" data-i="${i}" aria-label="Zmień postać ${i+1}">${face({c:i,f:teamF[i]})}</button><input type="text" id="p${i}" maxlength="14" aria-label="Imię ${i+1}" placeholder="Wspinacz ${i+1}" value="${esc(n[i]||'')}"></div>`).join('')}<label class="check"><input type="checkbox" id="timed" checked>Limit czasu na odpowiedź</label>${errP}<button type="button" class="go" data-act="startTable">Wyruszamy</button>${back}`)},
+ daily(){form(`<h2>Szlak dnia</h2><p class="lead">${today()}. Do kroniki liczy się pierwsze podejście.</p>${nameField()}${errP}<button type="button" class="go" data-act="startDaily">Wyruszam</button>${back}`)},
+ code(){form(`<h2>Ten sam szlak</h2><p class="lead">Jedna osoba podaje kod, reszta wpisuje taki sam.</p>${nameField()}<label for="code">Kod szlaku</label><input type="text" id="code" maxlength="8" autocapitalize="characters" autocomplete="off" value="${newCode()}">${errP}<button type="button" class="go" data-act="startCode">Wyruszam</button>${back}`)},
+ live(c=''){form(`<h2>Na żywo</h2>${nameField()}<label for="code">Kod od znajomego</label><input type="text" id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="np. KRAB" value="${esc(c)}">${errP}<button type="button" class="go" data-act="join">Dołącz</button><button type="button" class="alt" data-act="create">Załóż nową wyprawę</button>${back}`)}
 };
 const err=m=>{const e=$('.err');if(e)e.textContent=m};
 const val=id=>$('#'+id).value.trim();
 const enter=async o=>{store.set('name',val('name'));try{connect(await api(o))}catch(e){err(e.message==='Failed to fetch'?'Brak połączenia z serwerem.':e.message)}};
+const solo=(code,daily)=>{const n=val('name');if(!n)return err('Wpisz swoje imię.');store.set('name',n);newLocal('code',[{n,f:myFace}],code,true,daily)};
 const acts={
+ daily(){forms.daily()},stats(){chronicle()},startDaily(){const d=dayKey();solo('dzien-'+d,d)},
+ face(b){myFace=+b.dataset.i;store.set('face',myFace);panel.querySelectorAll('.pick button').forEach((e,i)=>e.setAttribute('aria-pressed',i===myFace))},
+ cycle(b){const i=+b.dataset.i;teamF[i]=(teamF[i]+1)%6;store.set('teamF',teamF);b.innerHTML=face({c:i,f:teamF[i]})},
+ fork(b){const i=+b.dataset.i;snd.tap();if(L)return send({a:'fork',i});if(G.phase!=='fork')return;G.phase='q';G.q=question(G.opts[i]);startClock();renderLocal()},
+ shout(b){send({a:'shout',i:+b.dataset.i})},
  mute(){muted=!muted;store.set('mute',muted);setMute()},
  home(){save();home()},table(){forms.table()},code(){forms.code()},live(){forms.live()},
- resume(){G=store.get('game');if(!G)return home();if(G.phase==='lock')return settle();if(G.phase==='q')startClock();renderLocal()},
- startTable(){const n=[0,1,2,3,4,5].map(i=>val('p'+i)).filter(Boolean);if(!n.length)return err('Wpisz przynajmniej jedno imię.');store.set('team',n);newLocal('table',n,newCode()+Math.random(),$('#timed').checked)},
- startCode(){const n=val('name'),c=val('code').toUpperCase();if(!n)return err('Wpisz swoje imię.');if(!c)return err('Wpisz kod szlaku.');store.set('name',n);newLocal('code',[n],c,true)},
- ready(){G.phase='q';startClock();renderLocal()},
- again(){newLocal('table',G.players.map(p=>p.n),newCode()+Math.random(),G.timed)},
+ resume(){G=store.get('game2');if(!G)return home();if(G.phase==='lock')return settle();if(G.phase==='q')startClock();renderLocal()},
+ startTable(){const a=[0,1,2,3,4,5].map(i=>val('p'+i)),n=a.map((n,i)=>({n,f:teamF[i]})).filter(p=>p.n);if(!n.length)return err('Wpisz przynajmniej jedno imię.');store.set('team',a);newLocal('table',n,newCode()+Math.random(),$('#timed').checked)},
+ startCode(){const c=val('code').toUpperCase();if(!c)return err('Wpisz kod szlaku.');solo(c)},
+ again(){newLocal('table',G.players.map(({n,f})=>({n,f})),newCode()+Math.random(),G.timed)},
  sel(b){sel=+b.dataset.i;snd.tap();play(V)},
  lock(){if(sel==null)return;if(L){snd.lock();send({a:'pick',i:sel})}else if(G.phase==='q')answer(sel)},
  gear(b){if(L){snd.gear();sel=null;send({a:'gear',g:b.dataset.g})}else useGear(b.dataset.g)},
- retreat(){if(L)return send({a:'retreat'});const p=G.players[G.turn];p.st='back';p.time+=Date.now()-G.start;snd.camp();advance()},
+ retreat(){if(L)return send({a:'retreat'});const p=G.players[G.turn];p.st='back';p.h+='B';p.time+=Date.now()-G.start;snd.camp();advance()},
  next(){L?send({a:'next'}):advance()},
- create(){enter({a:'create',name:val('name')})},join(){enter({a:'join',name:val('name'),room:val('code').toUpperCase()})},
+ create(){enter({a:'create',name:val('name'),face:myFace})},join(){enter({a:'join',name:val('name'),face:myFace,room:val('code').toUpperCase()})},
  lstart(){send({a:'start'})},llobby(){send({a:'lobby'})},
  async leave(){await send({a:'leave'});leaveLive();home()},
  async copy(b){try{await navigator.clipboard.writeText(b.dataset.t);b.textContent='Skopiowano'}catch{b.outerHTML=`<p>Skopiuj ręcznie: <b style="user-select:all">${esc(b.dataset.t)}</b></p>`}}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)acts[b.dataset.act](b)});
+document.addEventListener('click',e=>{down=false;const b=e.target.closest('[data-act]');if(b&&!b.disabled)acts[b.dataset.act](b)});
 setInterval(()=>{tickTime();if(G&&G.phase==='q'&&G.deadline&&Date.now()>G.deadline)answer(-1)},250);
 home();
-if(LIVE){const l=store.get('live'),c=location.hash.slice(1).toUpperCase();if(l&&(!c||c===l.room))connect(l);else if(/^[A-Z]{4}$/.test(c))forms.live(c)}
+if(LIVE){
+ const q=document.createElement('script');q.src='qrcode.js';document.head.append(q); // kod QR w poczekalni
+ const l=store.get('live'),c=location.hash.slice(1).toUpperCase();if(l&&(!c||c===l.room))connect(l);else if(/^[A-Z]{4}$/.test(c))forms.live(c)}
 }
 </script>
 </body>
